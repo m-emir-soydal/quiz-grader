@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz grade entry</title>
+<link rel="stylesheet" href="quiz-grader.css">
+<script src="quiz-grader-exceljs.min.js"></script>
+<script src="quiz-grader-jszip.min.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <a class="home" href="index.html">← Home</a>
+    <h1>Quiz grade entry</h1>
+    <p class="lede">Load the class sheet, set how many questions the quiz has and their max points, then type scores straight off the papers. Progress stays in this browser until you download the filled sheet.</p>
+  </header>
+
+  <p id="libError" class="note" hidden>The spreadsheet library didn’t load. Make sure quiz-grader-exceljs.min.js is uploaded next to this page, then reload.</p>
+  <p id="storageNote" class="note" hidden>This browser isn’t letting the page save progress. Keep this tab open until you download the sheet.</p>
+
+  <section class="setup" aria-label="Setup">
+    <div class="step" id="stepFile">
+      <div class="step-head"><span class="num" aria-hidden="true">1</span><h3>Class sheet</h3><span class="state" id="fileState"></span></div>
+      <label class="drop" id="drop">
+        <input type="file" id="fileInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+        <span class="drop-main">Choose the .xlsx file</span>
+        <span class="drop-sub">or drop it here</span>
+      </label>
+      <div class="loaded" id="loaded" hidden>
+        <div><strong id="fileName"></strong><span class="muted" id="fileMeta"></span></div>
+        <button type="button" class="btn small" id="replaceBtn">Load a different sheet</button>
+      </div>
+      <ul class="errs" id="fileError" role="alert" hidden></ul>
+    </div>
+
+    <div class="step off" id="stepCols">
+      <div class="step-head"><span class="num" aria-hidden="true">2</span><h3>Questions and columns</h3><span class="state" id="colsState"></span></div>
+      <p class="muted small" id="colsLocked" hidden style="margin-bottom:.75rem">This step is locked while scores are in the list below. Clear the list to change it.</p>
+      <div class="fields" id="fields"></div>
+      <ul class="errs" id="colProblems"></ul>
+      <div class="preview" id="preview" hidden>
+        <p class="small muted" id="rosterInfo"></p>
+        <div class="scroll"><table id="previewTable"></table></div>
+      </div>
+    </div>
+
+    <div class="step off" id="stepMax">
+      <div class="step-head"><span class="num" aria-hidden="true">3</span><h3>Max points</h3><span class="state" id="maxState"></span></div>
+      <div class="maxrow" id="maxRow"></div>
+      <ul class="errs" id="maxProblems"></ul>
+    </div>
+  </section>
+
+  <section class="grade" aria-labelledby="gradeTitle">
+    <div class="grade-head">
+      <h2 id="gradeTitle">Scores</h2>
+      <p class="progress" id="progress"></p>
+    </div>
+    <div class="bar" aria-hidden="true"><span id="barFill"></span></div>
+    <p class="muted gate" id="gate">Finish the three steps above to start entering scores.</p>
+    <div class="scorebox off" id="scorebox"></div>
+    <div class="entry-foot">
+      <p class="who" id="who" aria-live="polite"></p>
+      <button type="button" class="btn primary" id="saveBtn" disabled>Save score</button>
+    </div>
+    <ul class="errs" id="entryErrors" aria-live="polite"></ul>
+    <p class="flash" id="flash" role="status" hidden></p>
+    <p class="small muted keys">Enter jumps to the next box and saves after the last question. Esc clears the row. A comma works as the decimal point.</p>
+  </section>
+
+  <section class="log" aria-labelledby="logTitle">
+    <div class="log-head">
+      <h2 id="logTitle">Entered here</h2>
+      <div class="log-actions">
+        <button type="button" class="btn small" id="clearBtn" disabled>Clear list</button>
+        <label class="chk"><input type="checkbox" id="statsChk" checked> Add a Statistics sheet with charts</label>
+        <button type="button" class="btn primary" id="dlBtn" disabled>Download graded sheet</button>
+      </div>
+    </div>
+    <p class="dlmsg" id="dlMsg" role="status" hidden></p>
+    <div class="scroll" id="logWrap" hidden><table id="logTable"></table></div>
+    <p class="empty" id="logEmpty">Saved scores show up here, newest first. To redo one, delete it and enter it again.</p>
+    <details id="leftDetails" hidden><summary id="leftSummary"></summary><ul class="left" id="leftList"></ul></details>
+    <p class="keep">Everything runs in your browser; the class sheet and grades are never sent to the server. Progress is kept in this browser until you load a different sheet or <button type="button" class="linkbtn" id="forgetBtn">forget saved progress</button>.</p>
+  </section>
+</main>
+
+<script src="quiz-grader.js"></script>
+</body>
+</html>
